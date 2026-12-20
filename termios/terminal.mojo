@@ -68,7 +68,7 @@ def tcgetattr(file: RawFileDescriptor) raises ErrNo -> c.Termios:
     """
     var terminal_attributes = c.Termios()
     # TODO: tcgetattr expects a mutable pointer, dunno why.
-    if c.tcgetattr(Int32(file.value), Pointer(to=terminal_attributes)) != 0:
+    if c.tcgetattr(Int32(file._value), Pointer(to=terminal_attributes)) != 0:
         raise get_errno()
 
     return terminal_attributes
@@ -92,7 +92,7 @@ def tcsetattr(file: RawFileDescriptor, optional_actions: WhenOption, terminal_at
     * `WhenOption.TCSADRAIN`: Change attributes after transmitting all queued output.
     * `WhenOption.TCSAFLUSH`: Change attributes after transmitting all queued output and discarding all queued input.
     """
-    if c.tcsetattr(Int32(file.value), optional_actions.value, Pointer(to=terminal_attributes)) != 0:
+    if c.tcsetattr(Int32(file._value), optional_actions.value, Pointer(to=terminal_attributes)) != 0:
         raise get_errno()
 
 
@@ -109,7 +109,7 @@ def tcsendbreak(file: RawFileDescriptor, duration: c.c_int) raises ErrNo -> None
         * Error: [ENOTTY] If the file associated with `file` is not a terminal.
         * Error: [EIO] If the process group of the writing process is orphaned, and the writing process is not ignoring or blocking SIGTTOU.
     """
-    if c.tcsendbreak(Int32(file.value), duration) != 0:
+    if c.tcsendbreak(Int32(file._value), duration) != 0:
         raise get_errno()
 
 
@@ -122,7 +122,7 @@ def tcdrain(file: RawFileDescriptor) raises ErrNo -> None:
     Raises:
         * ErrNo: If the status returned from `tcflush` != 0.
     """
-    if c.tcdrain(Int32(file.value)) != 0:
+    if c.tcdrain(Int32(file._value)) != 0:
         raise get_errno()
 
 
@@ -142,7 +142,7 @@ def tcflush(file: RawFileDescriptor, queue_selector: FlushOption) raises ErrNo -
         - `FlushOption.TCOFLUSH` for the output queue.
         - `FlushOption.TCIOFLUSH` for both queues.
     """
-    if c.tcflush(Int32(file.value), queue_selector.value) != 0:
+    if c.tcflush(Int32(file._value), queue_selector.value) != 0:
         raise get_errno()
 
 
@@ -162,7 +162,7 @@ def tcflow(file: RawFileDescriptor, action: FlowOption) raises ErrNo -> None:
     * `FlowOption.TCIOFF`: Transmits a STOP character, which stops the terminal device from transmitting data to the system.
     * `FlowOption.TCION`: Transmits a START character, which starts the terminal device transmitting data to the system.
     """
-    if c.tcflow(Int32(file.value), action.value) != 0:
+    if c.tcflow(Int32(file._value), action.value) != 0:
         raise get_errno()
 
 
