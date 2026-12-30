@@ -11,7 +11,8 @@ repository = "https://github.com/thatstoasty/mojo-termios"
 preview = ["pixi-build"]
 
 [tasks]
-tests = "sh -c 'find test -name \"test_*.mojo\" -exec mojo -D ASSERT=all -I . {} \\;'"
+# `xargs` runs every file and exits non-zero if any failed; `find -exec` would not.
+tests = "sh -c 'find test -name \"test_*.mojo\" -print0 | xargs -0 -n 1 mojo -D ASSERT=all -I .'"
 
 # Linting and Formatting
 lint_docs = "mojo doc --Werror --diagnose-missing-doc-strings -o /dev/null ./termios"
