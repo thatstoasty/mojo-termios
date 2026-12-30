@@ -79,6 +79,27 @@ def _reference_attributes(fd: Int32) raises -> PythonObject:
     return attributes
 
 
+def _assert_speed_matches(actual: c.c_speed_t, expected: PythonObject, field: String) raises:
+    """Compares a speed with CPython's reading of it, as a code or a baud rate.
+
+    glibc 2.42 changed what `c_ispeed` and `c_ospeed` hold on Linux, from a code
+    such as `B38400` (15) to the rate itself (38400). A CPython built against an
+    older glibc still reports the code, so on Linux either spelling of the same
+    speed is accepted.
+
+    Args:
+        actual: The speed this library read.
+        expected: The speed CPython read.
+        field: The field's name, for the failure message.
+    """
+    var rate = Python.evaluate(
+        "lambda code: next((int(n[1:]) for n, v in vars(__import__('termios')).items()"
+        " if n[0] == 'B' and n[1:].isdigit() and v == code), code)"
+    )
+    if Int(actual) != Int(py=rate(expected)):
+        assert_equal(Int(actual), Int(py=expected), field)
+
+
 def test_termios_roundtrip_matches_cpython() raises:
     """Every field this library reads must agree with CPython's reading.
 
@@ -94,8 +115,8 @@ def test_termios_roundtrip_matches_cpython() raises:
     assert_equal(Int(actual.c_oflag), Int(py=expected[1]), "c_oflag")
     assert_equal(Int(actual.c_cflag), Int(py=expected[2]), "c_cflag")
     assert_equal(Int(actual.c_lflag), Int(py=expected[3]), "c_lflag")
-    assert_equal(Int(actual.c_ispeed), Int(py=expected[4]), "c_ispeed")
-    assert_equal(Int(actual.c_ospeed), Int(py=expected[5]), "c_ospeed")
+    _assert_speed_matches(actual.c_ispeed, expected[4], "c_ispeed")
+    _assert_speed_matches(actual.c_ospeed, expected[5], "c_ospeed")
 
     comptime for n in range(c.Termios._CONTROL_CHARACTER_WIDTH):
         assert_equal(Int(actual.c_cc[n]), Int(py=expected[6][n]), String("c_cc[", n, "]"))

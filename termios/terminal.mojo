@@ -53,6 +53,21 @@ struct FlushOption(TrivialRegisterPassable, Writable):
     """Flushes both data received, but not read. And data written, but not transmitted."""
 
 
+def raw_fd(file: RawFileDescriptor) -> Int32:
+    """Returns the integer behind a file descriptor, for passing to C.
+
+    Mojo 1.3 made this field private without adding a public accessor, so the
+    access is kept in this one place.
+
+    Args:
+        file: File descriptor.
+
+    Returns:
+        The descriptor's number.
+    """
+    return file._value
+
+
 def tcgetattr(file: RawFileDescriptor) raises ErrNo -> c.Termios:
     """Return the tty attributes for file descriptor.
     This is a wrapper around `c.tcgetattr()`.
@@ -68,13 +83,15 @@ def tcgetattr(file: RawFileDescriptor) raises ErrNo -> c.Termios:
     """
     var terminal_attributes = c.Termios()
     # TODO: tcgetattr expects a mutable pointer, dunno why.
-    if c.tcgetattr(Int32(file.value), Pointer(to=terminal_attributes)) != 0:
+    if c.tcgetattr(raw_fd(file), Pointer(to=terminal_attributes)) != 0:
         raise get_errno()
 
     return terminal_attributes
 
 
-def tcsetattr(file: RawFileDescriptor, optional_actions: WhenOption, terminal_attributes: c.Termios) raises ErrNo -> None:
+def tcsetattr(
+    file: RawFileDescriptor, optional_actions: WhenOption, terminal_attributes: c.Termios
+) raises ErrNo -> None:
     """Set the tty attributes for file descriptor `file` from the attributes,
     which is a list like the one returned by c.tcgetattr(). The when argument determines when the attributes are changed:
     This is a wrapper around `c.tcsetattr()`.
@@ -92,7 +109,7 @@ def tcsetattr(file: RawFileDescriptor, optional_actions: WhenOption, terminal_at
     * `WhenOption.TCSADRAIN`: Change attributes after transmitting all queued output.
     * `WhenOption.TCSAFLUSH`: Change attributes after transmitting all queued output and discarding all queued input.
     """
-    if c.tcsetattr(Int32(file.value), optional_actions.value, Pointer(to=terminal_attributes)) != 0:
+    if c.tcsetattr(raw_fd(file), optional_actions.value, Pointer(to=terminal_attributes)) != 0:
         raise get_errno()
 
 
@@ -109,7 +126,7 @@ def tcsendbreak(file: RawFileDescriptor, duration: c.c_int) raises ErrNo -> None
         * Error: [ENOTTY] If the file associated with `file` is not a terminal.
         * Error: [EIO] If the process group of the writing process is orphaned, and the writing process is not ignoring or blocking SIGTTOU.
     """
-    if c.tcsendbreak(Int32(file.value), duration) != 0:
+    if c.tcsendbreak(raw_fd(file), duration) != 0:
         raise get_errno()
 
 
@@ -122,7 +139,7 @@ def tcdrain(file: RawFileDescriptor) raises ErrNo -> None:
     Raises:
         * ErrNo: If the status returned from `tcflush` != 0.
     """
-    if c.tcdrain(Int32(file.value)) != 0:
+    if c.tcdrain(raw_fd(file)) != 0:
         raise get_errno()
 
 
@@ -142,7 +159,7 @@ def tcflush(file: RawFileDescriptor, queue_selector: FlushOption) raises ErrNo -
         - `FlushOption.TCOFLUSH` for the output queue.
         - `FlushOption.TCIOFLUSH` for both queues.
     """
-    if c.tcflush(Int32(file.value), queue_selector.value) != 0:
+    if c.tcflush(raw_fd(file), queue_selector.value) != 0:
         raise get_errno()
 
 
@@ -162,7 +179,7 @@ def tcflow(file: RawFileDescriptor, action: FlowOption) raises ErrNo -> None:
     * `FlowOption.TCIOFF`: Transmits a STOP character, which stops the terminal device from transmitting data to the system.
     * `FlowOption.TCION`: Transmits a START character, which starts the terminal device transmitting data to the system.
     """
-    if c.tcflow(Int32(file.value), action.value) != 0:
+    if c.tcflow(raw_fd(file), action.value) != 0:
         raise get_errno()
 
 

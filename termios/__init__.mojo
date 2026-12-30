@@ -19,6 +19,7 @@ from termios.terminal import (
     FlowOption,
     FlushOption,
     WhenOption,
+    raw_fd,
     tcdrain,
     tcflow,
     tcflush,

@@ -17,13 +17,13 @@ comptime time_t = Int64
 """C time type."""
 comptime suseconds_t = Int64
 """C microsecond time type."""
-comptime MutExternalPointer[T: AnyType] = MutPointer[T=T, origin=MutUntrackedOrigin, address_space=AddressSpace.GENERIC]
+comptime MutExternalPointer[T: AnyType] = MutPointer[T=T, origin=MutUntrackedOrigin, address_space=AddressSpace.generic]
 """A mutable external pointer type.
 
 Parameters:
     T: The pointee type of the pointer.
 """
-comptime ImmExternalPointer[T: AnyType] = ImmPointer[T=T, origin=ImmUntrackedOrigin, address_space=AddressSpace.GENERIC]
+comptime ImmExternalPointer[T: AnyType] = ImmPointer[T=T, origin=ImmUntrackedOrigin, address_space=AddressSpace.generic]
 """An immutable external pointer type.
 
 Parameters:

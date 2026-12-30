@@ -93,7 +93,9 @@ def test_when_options_match_libc() raises:
     _assert_matches_libc("TCSANOW", WhenOption.TCSANOW.value)
     _assert_matches_libc("TCSADRAIN", WhenOption.TCSADRAIN.value)
     _assert_matches_libc("TCSAFLUSH", WhenOption.TCSAFLUSH.value)
-    _assert_matches_libc("TCSASOFT", WhenOption.TCSASOFT.value)
+    # A BSD extension: Linux has no `TCSASOFT`, so CPython does not define it.
+    comptime if CompilationTarget.is_macos():
+        _assert_matches_libc("TCSASOFT", WhenOption.TCSASOFT.value)
 
 
 def test_flush_options_match_libc() raises:
